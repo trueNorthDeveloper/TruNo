@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:truenorthflutterfrontend/app/adminApplication/adminLayout/admin_mobile_layout.dart';
 import 'package:truenorthflutterfrontend/app/adminApplication/adminLayout/admin_web_layout.dart';
-import 'package:truenorthflutterfrontend/app/adminApplication/view/admin_createProject_screen.dart';
+import 'package:truenorthflutterfrontend/app/adminApplication/view/admin_project_module.dart';
 import 'package:truenorthflutterfrontend/app/adminApplication/view/admin_dashboad_content.dart';
 import 'package:truenorthflutterfrontend/app/adminApplication/view/admin_user_management_screens.dart';
 
@@ -28,7 +28,7 @@ class _AdminShellState extends State<AdminShell> {
     const NavItem(
         icon: Icons.create,
         label: "Add Project",
-        page: AdminCreateprojectScreen()),
+        page: AdminProjectModule()),
     const NavItem(
         icon: Icons.dashboard_outlined,
         label: 'User Management',

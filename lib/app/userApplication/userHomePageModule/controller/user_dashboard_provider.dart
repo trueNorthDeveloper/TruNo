@@ -740,4 +740,9 @@ Future<void> downloadApk(String url) async {
 
     notifyListeners();
   }
+  void clearAttachments() {
+  listOfFiles.clear();
+  listofImage.clear();
+  notifyListeners();
+}
 }

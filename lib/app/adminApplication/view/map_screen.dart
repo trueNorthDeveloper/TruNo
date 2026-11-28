@@ -90,11 +90,19 @@ class _MapScreenState extends State<MapScreen> {
         children: [
           TileLayer(
             urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+          userAgentPackageName: 'com.myawesomecompany.realestatetracker',
             maxZoom:
                 18.0, // Tells the layer the absolute maximum available tile depth
             // If you want smooth zooming past level 18 without loading new tiles:
             maxNativeZoom: 18,
           ),
+          RichAttributionWidget(attributions: [
+            TextSourceAttribution(
+              '© OpenStreetMap contributors',
+              // Optional: opens the OSM license page when tapped
+              onTap: null,
+            ),
+          ]),
           MarkerLayer(
             markers: _users.map((user) {
               return Marker(

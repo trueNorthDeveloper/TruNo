@@ -187,7 +187,7 @@ class _Header extends StatelessWidget {
             color: Colors.blue.shade50,
             borderRadius: BorderRadius.circular(20),
           ),
-          child: Text('$total',
+          child: Text('Users($total)',
               style: TextStyle(
                   fontSize: s.text,
                   fontWeight: FontWeight.bold,
@@ -413,6 +413,7 @@ class _RecordTableState extends State<_RecordTable> {
                   const Divider(height: 1),
                   Expanded(
                       child: Scrollbar(
+                          controller: _horizontal,
                           child: ListView.separated(
                               itemBuilder: (_, index) {
                                 final r = widget.rows[index];

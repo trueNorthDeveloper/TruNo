@@ -14,6 +14,7 @@ class BuildCustomText extends StatelessWidget {
     this.fontSize = 16.0,      // Default size
     this.fontWeight = FontWeight.normal,
     this.textAlign=TextAlign.center,
+  
   }) : super(key: key);
 
   @override

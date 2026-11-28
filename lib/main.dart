@@ -2,11 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:truenorthflutterfrontend/app/adminApplication/controller/admin_analytic_controller.dart';
 import 'package:truenorthflutterfrontend/app/adminApplication/controller/admin_dashBoard_provider.dart';
-import 'package:truenorthflutterfrontend/app/adminApplication/view/admin_shell.dart';
+
 import 'package:truenorthflutterfrontend/app/managerApplication/controller/teamLeaderCon.dart';
+import 'package:truenorthflutterfrontend/app/teamLeaderApplication/team_login_portal.dart';
 import 'package:truenorthflutterfrontend/app/userApplication/expenseModule/controller/expenseController.dart';
 import 'package:truenorthflutterfrontend/app/userApplication/userAuthModule/controller/login_provider.dart';
 import 'package:truenorthflutterfrontend/app/userApplication/userAuthModule/controller/logout_provider.dart';
+import 'package:truenorthflutterfrontend/app/userApplication/userAuthModule/view/loading_screen.dart';
 import 'package:truenorthflutterfrontend/app/userApplication/userHomePageModule/controller/homeLayoutController.dart';
 import 'package:truenorthflutterfrontend/app/userApplication/userAttendanceAndLeaveModule/controller/attendanceController.dart';
 import 'package:truenorthflutterfrontend/app/userApplication/userHomePageModule/controller/user_dashboard_provider.dart';
@@ -23,7 +25,7 @@ final RouteObserver<PageRoute> appRouteObserver = RouteObserver<PageRoute>();
 /// Mobile (narrow)     -> Drawer + bottom navigation bar
 ///
 /// Breakpoint logic lives in one place (Breakpoints class) so you can
-/// tune it later without touching the layout widgets.
+/// tune it later without touching the layout widgets. 
 ///
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -40,6 +42,9 @@ void main() async {
         ChangeNotifierProvider(create: (_) => Attendancecontroller()),
         ChangeNotifierProvider(create: (_) => Expensecontroller()),
         ChangeNotifierProvider(create: (_) => LogoutProvider()),
+        ChangeNotifierProvider(
+          create: (_) => TeamLoginProvider(),
+        ),
 
         ///ADMIN DASH BOARD CONTROLLER
         ChangeNotifierProvider(create: (_) => AdminAnalyticController())
@@ -79,7 +84,8 @@ class _MyAppState extends State<MyApp> {
         //     ? AdminSplashScreen()
         //     : LoadingScreen());
         // home: AdminShell());
-        // home: LoadingScreen());
-        home: AdminShell());
+        home: LoadingScreen());
+    // home: AdminShell());
   }
+  
 }

@@ -81,7 +81,7 @@ class TokenService {
     String? role = prefs.getString('user_role');
 
     // Return true ONLY if the string matches exactly
-    return role == "TEAMLEADER";
+    return role == "TEAMLEADER".toUpperCase().trim();
   }
 
 //get user id..............

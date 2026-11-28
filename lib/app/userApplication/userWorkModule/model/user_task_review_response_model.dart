@@ -1,7 +1,7 @@
 class TaskReviewResponse {
   final bool success;
   final String message;
-  final List<TaskData> data;
+  late final List<TaskData> data;
 
   TaskReviewResponse({
     required this.success,
@@ -21,38 +21,75 @@ class TaskReviewResponse {
   }
 }
 
+// class TaskData {
+//   final Task task;
+//   final String taskSubmitMessage;
+//   final String submitDate;
+//   final String taskSubmitStatus;
+  
+//   final User submittedTo;
+//   final User submittedBy;
+//   final List<FileModel>? files;
+
+//   TaskData({
+//     required this.task,
+//     required this.taskSubmitMessage,
+//     required this.taskSubmitStatus,
+//     required this.submitDate,
+//     required this.submittedTo,
+//     required this.submittedBy,
+//     this.files,
+//   });
+
+//   factory TaskData.fromJson(Map<String, dynamic> json) {
+//     return TaskData(
+//       task: Task.fromJson(json['task']),
+      
+//       taskSubmitMessage: json['taskSubmitMessage']??"",
+//       taskSubmitStatus: json['taskSubmitStatus']??"",
+//       submitDate: json['submitDate']??"",
+//       submittedTo: User.fromJson(json['submittedTo']??{}),
+//       submittedBy: User.fromJson(json['submittedBy']??{}),
+//       files: (json['files'] as List<dynamic>?)
+//               ?.map((e) => FileModel.fromJson(e))
+//               .toList(),
+//     );
+//   }
+// }
 class TaskData {
+  final int taskSubmissionId;          // new
   final Task task;
   final String taskSubmitMessage;
   final String submitDate;
   final String taskSubmitStatus;
-  
   final User submittedTo;
   final User submittedBy;
-  final List<FileModel>? files;
+  final List<FileModel> files;         // never null now
 
   TaskData({
+    required this.taskSubmissionId,
     required this.task,
     required this.taskSubmitMessage,
     required this.taskSubmitStatus,
     required this.submitDate,
     required this.submittedTo,
     required this.submittedBy,
-    this.files,
+    this.files = const [],
   });
 
   factory TaskData.fromJson(Map<String, dynamic> json) {
     return TaskData(
+      taskSubmissionId: json['taskSubmissionId'] ?? 0,
       task: Task.fromJson(json['task']),
-      
-      taskSubmitMessage: json['taskSubmitMessage']??"",
-      taskSubmitStatus: json['taskSubmitStatus']??"",
-      submitDate: json['submitDate']??"",
-      submittedTo: User.fromJson(json['submittedTo']??{}),
-      submittedBy: User.fromJson(json['submittedBy']??{}),
+      taskSubmitMessage: json['taskSubmitMessage'] ?? '',
+      taskSubmitStatus: json['taskSubmitStatus'] ?? '',
+      submitDate: json['submitDate'] ?? '',
+      submittedTo: User.fromJson(json['submittedTo'] ?? {}),
+      submittedBy: User.fromJson(json['submittedBy'] ?? {}),
       files: (json['files'] as List<dynamic>?)
               ?.map((e) => FileModel.fromJson(e))
-              .toList(),
+              .toList() ??
+          [],
     );
   }
 }

@@ -112,37 +112,23 @@ class UserProjectProvider extends ChangeNotifier {
     }
   }
 
-  // Future<void> fatchUserTask() async {
-  //   isloadingTask = true;
-  //   error = null;
-  //   notifyListeners();
-  //   final task = await _service.getUserTask();
-  //   if (task.isSuccess) {
-  //     taskResponse = task.data;
-  //   } else {
-  //     error = task.error;
-  //   }
-  //   isloadingTask = false;
-  //   notifyListeners();
-  // }
-
   //FATCH ALL TASK FOR USER.................................
 
-  bool isLoadingAllTak = false;
+  // bool isLoadingAllTak = false;
 
-  Future<void> fatchAllTaskInTeam(int projectUid, int teamUid) async {
-    isLoadingAllTak = true;
-    error = null;
-    notifyListeners();
-    final allTask = await _service.getAllTaskInTeam(projectUid, teamUid);
-    if (allTask.isSuccess) {
-      taskResponse2 = allTask.data;
-    } else {
-      error = allTask.error;
-    }
-    isLoadingAllTak = false;
-    notifyListeners();
-  }
+  // Future<void> fatchAllTaskInTeam(int projectUid, int teamUid) async {
+  //   isLoadingAllTak = true;
+  //   error = null;
+  //   notifyListeners();
+  //   final allTask = await _service.getAllTaskInTeam(projectUid, teamUid);
+  //   if (allTask.isSuccess) {
+  //     taskResponse2 = allTask.data;
+  //   } else {
+  //     error = allTask.error;
+  //   }
+  //   isLoadingAllTak = false;
+  //   notifyListeners();
+  // }
 
   //submit task.........................
   bool _isSubmitTask = false;
@@ -222,6 +208,7 @@ class UserProjectProvider extends ChangeNotifier {
       final teamResponse = response.data!.data;
 
       teamMemberInfo = teamResponse!.members;
+
       await isUserTeamLeaderInTeam(teamMemberInfo);
 
       error = null;
@@ -234,28 +221,107 @@ class UserProjectProvider extends ChangeNotifier {
     notifyListeners(); // update UI
   }
 
+  bool isTeamLeaderTrue = false;
+  Member? _member;
+  Member? get member => _member;
+  Future<void> isUserTeamLeaderInTeam(List<Member> teamMemberInfo) async {
+    for (var user in teamMemberInfo) {
+      String role = user.role;
+
+      var userId = user.userId;
+
+      int? id = await TokenService.getUserUniqueID();
+
+      if (userId == id &&
+          role.toUpperCase() == "TEAMLEADER".toUpperCase().trim()) {
+        print("yes member team leader----------");
+        _member = user;
+
+        isTeamLeaderTrue = true;
+        notifyListeners();
+      }
+    }
+  }
+
   bool _isReviewTask = false;
   bool get isReviewTask => _isReviewTask;
+
   TaskReviewResponse? taskReviewResponse;
-  //list declareed to review task for team leader
-  List<TaskData> _reviewList = [];
-  List<TaskData> get reviewList => _reviewList;
-  Future<void> fatchReviewTaskCon() async {
+
+// Convenience getter: never null, no filtering
+  List<TaskData> get reviewList => taskReviewResponse?.data ?? [];
+
+  Future<void> fatchReviewTaskCon(int projectUid, int teamUid) async {
     _isReviewTask = true;
-    error = error;
     notifyListeners();
-    final review = await _service.fatchReviewTask();
+
+    final review = await _service.fatchReviewTask(projectUid, teamUid);
     if (review.isSuccess) {
       taskReviewResponse = review.data;
-      //FILTER DATA.........................
-      //  final   userId= TokenService.getUserUniqueID();
-      //     _reviewList=taskReviewResponse!.data.where((i) {
-      //       i.submittedTo.submitToId==userId;}).toList()??[];
+      // a sent-back task is RESUBMITTED, so it's no longer waiting for review
+      taskReviewResponse!.data
+          .removeWhere((e) => e.task.taskStatus != 'UNDER_REVIEW');
     } else {
+      taskReviewResponse = null;
       error = review.error;
     }
+
     _isReviewTask = false;
     notifyListeners();
+  }
+
+  void clearReviewTaskList(int submissionId, int taskId) {
+    taskReviewResponse?.data.removeWhere(
+      (e) => e.taskSubmissionId == submissionId && e.task.taskId == taskId,
+    );
+    notifyListeners(); // without this the screen keeps showing the card
+  }
+
+  // bool _isReviewTask = false;
+  // bool get isReviewTask => _isReviewTask;
+  // TaskReviewResponse? taskReviewResponse;
+
+  // List<TaskData> _reviewList = [];
+  // List<TaskData> get reviewList => _reviewList;
+
+  // List<TaskData> get reviewList => taskReviewResponse?.data ?? [];
+  // Future<void> fatchReviewTaskCon(int projectUid, int teamUid) async {
+  //   final leaderId = member?.userId;
+  //   // Not a leader (or leader info not loaded yet) -> nothing to review
+  //   if (!isTeamLeaderTrue || leaderId == null) {
+  //     _reviewList = [];
+  //     notifyListeners();
+  //     return;
+  //   }
+  //   _isReviewTask = true;
+  //   notifyListeners();
+  //   // _isReviewTask = true;
+  //   // error = error;
+  //   // notifyListeners();
+  //   final review = await _service.fatchReviewTask(projectUid, teamUid);
+  //   if (review.isSuccess) {
+  //     taskReviewResponse = review.data;
+
+  //     //FILTER DATA.........................
+  //     //  final   userId= TokenService.getUserUniqueID();
+  //     //     _reviewList=taskReviewResponse!.data.where((i) {
+  //     //       i.submittedTo.submitToId==userId;}).toList()??[];
+  //   } else {
+  //     error = review.error;
+  //   }
+  //   _isReviewTask = false;
+  //   notifyListeners();
+  // }
+
+  List<TaskData> reviewListFor(int userId, int projectUid, int teamUid) {
+    return taskReviewResponse?.data
+            .where((s) =>
+                s.submittedTo.submitToId == userId &&
+                s.task.project.projectUid == projectUid &&
+                s.task.team.teamUid == teamUid &&
+                s.task.taskStatus == "UNDER_REVIEW")
+            .toList() ??
+        [];
   }
 
 //get user by sharredpreference id.........................
@@ -288,6 +354,26 @@ class UserProjectProvider extends ChangeNotifier {
 
     _isReview = false;
     notifyListeners();
+  }
+
+  Future<bool> updateReviewTaskByTeamLeader(Map<String, dynamic> json) async {
+    _isReview = true;
+    error = null;
+    notifyListeners();
+
+    final review = await _service.updateReviewTask(json);
+
+    if (review.isSuccess) {
+      // Optionally use review.data if needed
+      //final responseData = review.data;
+      return true;
+    } else {
+      error = review.error;
+    }
+
+    _isReview = false;
+    notifyListeners();
+    return false;
   }
 
   Member? getUserInfo(int userId) {
@@ -477,145 +563,144 @@ class UserProjectProvider extends ChangeNotifier {
   //   notifyListeners();
   // }
 //name of name with getter method
-  ProjectTeamTask? _projectTeamTask;
-  ProjectTeamTask? get projectTeamTask => _projectTeamTask;
-  //inside class declared list for store data
-  //ApiError? error;
-  bool _showAllTask = false;
-  bool get showAllTask => _showAllTask;
-  int _currentPage = 0;
-  int _size = 10;
-  int get currentPage => _currentPage;
-  int get size => _size;
-  bool _isLastPage = false;
-  List<AllTask> _listOfAllTask = [];
-  List<AllTask> get listOfAllTask => _listOfAllTask;
-  List<AllTask> _pendingTask = [];
-  List<AllTask> get pendingTask => _pendingTask;
-  List<AllTask> _resubmit = [];
-  List<AllTask> get resubmit => _resubmit;
-  List<AllTask> _underReview = [];
-  List<AllTask> get underReview => _underReview;
-  List<AllTask> _completed = [];
-  List<AllTask> get completed => _completed;
-  Future<void> fatchAllTaskINTeamUsingPagination(int projectId, int teamId,
-      {bool isRefresh = false}) async {
-    if (isRefresh) {
-      _currentPage = 0;
-      _isLastPage = false;
-    }
-    if (_showAllTask || _isLastPage) return;
-    if (_currentPage == 0) {
-      _listOfAllTask.clear();
-      _pendingTask.clear();
-      _resubmit.clear();
-      _underReview.clear();
-      _completed.clear();
-    }
-    _showAllTask = true;
-    error = null;
-    notifyListeners();
-    try {
-      final taskResponse = await _service.getAllProjectAndTeamTaskService(
-          currentPage, size, projectId, teamId);
+  // ProjectTeamTask? _projectTeamTask;
+  // ProjectTeamTask? get projectTeamTask => _projectTeamTask;
+  // //inside class declared list for store data
+  // //ApiError? error;
+  // bool _showAllTask = false;
+  // bool get showAllTask => _showAllTask;
+  // int _currentPage = 0;
+  // int _size = 10;
+  // int get currentPage => _currentPage;
+  // int get size => _size;
+  // bool _isLastPage = false;
+  // List<AllTask> _listOfAllTask = [];
+  // List<AllTask> get listOfAllTask => _listOfAllTask;
+  // List<AllTask> _pendingTask = [];
+  // List<AllTask> get pendingTask => _pendingTask;
+  // List<AllTask> _resubmit = [];
+  // List<AllTask> get resubmit => _resubmit;
+  // List<AllTask> _underReview = [];
+  // List<AllTask> get underReview => _underReview;
+  // List<AllTask> _completed = [];
+  // List<AllTask> get completed => _completed;
+  // Future<void> fatchAllTaskINTeamUsingPagination(int projectId, int teamId,
+  //     {bool isRefresh = false}) async {
+  //   if (isRefresh) {
+  //     _currentPage = 0;
+  //     _isLastPage = false;
+  //   }
+  //   if (_showAllTask || _isLastPage) return;
+  //   if (_currentPage == 0) {
+  //     _listOfAllTask.clear();
+  //     _pendingTask.clear();
+  //     _resubmit.clear();
+  //     _underReview.clear();
+  //     _completed.clear();
+  //   }
+  //   _showAllTask = true;
+  //   error = null;
+  //   notifyListeners();
+  //   try {
+  //     final taskResponse = await _service.getAllProjectAndTeamTaskService(
+  //         currentPage, size, projectId, teamId);
 
-      if (taskResponse.isSuccess) {
-        final pageData = taskResponse.data!;
-        final newTasks = pageData.content;
-        for (var task in newTasks) {
-          String status = task.taskStatus?.toUpperCase() ?? "";
-          if (status == "PENDING")
-            _pendingTask.add(task);
-          else if (status == "UNDER_REVIEW")
-            _underReview.add(task);
-          else if (status == "RESUBMIT")
-            _resubmit.add(task);
-          else if (status == "COMPLETED") _completed.add(task);
-        }
-        _isLastPage = pageData.last;
-        _currentPage++;
-      }
-    } catch (e, stacktrace) {
-      print("CRASH DETECTED: $e");
-      print(
-          "STACKTRACE: $stacktrace"); // This will tell you the exact line of the Stack Overflow
-      error = ApiError.invalidData;
-    } finally {
-      _showAllTask = false;
-      notifyListeners(); // Always notify, even on failure
-    }
-      }
+  //     if (taskResponse.isSuccess) {
+  //       final pageData = taskResponse.data!;
+  //       final newTasks = pageData.content;
+  //       for (var task in newTasks) {
+  //         String status = task.taskStatus?.toUpperCase() ?? "";
+  //         if (status == "PENDING")
+  //           _pendingTask.add(task);
+  //         else if (status == "UNDER_REVIEW")
+  //           _underReview.add(task);
+  //         else if (status == "RESUBMIT")
+  //           _resubmit.add(task);
+  //         else if (status == "COMPLETED") _completed.add(task);
+  //       }
+  //       _isLastPage = pageData.last;
+  //       _currentPage++;
+  //     }
+  //   } catch (e, stacktrace) {
+  //     print("CRASH DETECTED: $e");
+  //     print(
+  //         "STACKTRACE: $stacktrace"); // This will tell you the exact line of the Stack Overflow
+  //     error = ApiError.invalidData;
+  //   } finally {
+  //     _showAllTask = false;
+  //     notifyListeners(); // Always notify, even on failure
+  //   }
+  //     }
 
-    Future<void> fatchAllTaskINTeamUsingPagination2(int projectId, int teamId,
-        {bool isRefresh = false}) async {
-      if (isRefresh) {
-        _currentPage = 0;
-        _isLastPage = false;
-        _pendingTask.clear();
-        _resubmit.clear();
-        _underReview.clear();
-        _completed.clear();
+  //   Future<void> fatchAllTaskINTeamUsingPagination2(int projectId, int teamId,
+  //       {bool isRefresh = false}) async {
+  //     if (isRefresh) {
+  //       _currentPage = 0;
+  //       _isLastPage = false;
+  //       _pendingTask.clear();
+  //       _resubmit.clear();
+  //       _underReview.clear();
+  //       _completed.clear();
 
-        notifyListeners();
-      }
-      if (_showAllTask || _isLastPage) return;
-      // if (_currentPage == 0) {
-      //   _listOfAllTask.clear();
-      //   _pendingTask.clear();
-      //   _resubmit.clear();
-      //   _underReview.clear();
-      //   _completed.clear();
-      // }
-      _showAllTask = true;
-      error = null;
-      notifyListeners();
-      try {
-        final taskResponse = await _service.getAllProjectAndTeamTaskService(
-            currentPage, size, projectId, teamId);
+  //       notifyListeners();
+  //     }
+  //     if (_showAllTask || _isLastPage) return;
+  //     // if (_currentPage == 0) {
+  //     //   _listOfAllTask.clear();
+  //     //   _pendingTask.clear();
+  //     //   _resubmit.clear();
+  //     //   _underReview.clear();
+  //     //   _completed.clear();
+  //     // }
+  //     _showAllTask = true;
+  //     error = null;
+  //     notifyListeners();
+  //     try {
+  //       final taskResponse = await _service.getAllProjectAndTeamTaskService(
+  //           currentPage, size, projectId, teamId);
 
-        if (taskResponse.isSuccess) {
-          final pageData = taskResponse.data!;
-          final newTasks = pageData.content;
-          for (var task in newTasks) {
-            String status = task.taskStatus?.toUpperCase() ?? "";
-            if (status == "PENDING" && !exists(_pendingTask,task))
-              _pendingTask.add(task);
-            else if (status == "UNDER_REVIEW" &&!exists(_underReview, task))
-              _underReview.add(task);
-            else if (status == "RESUBMIT"&&exists(_resubmit, task))
-              _resubmit.add(task);
-            else if (status == "COMPLETED"&&exists(_completed, task)) _completed.add(task);
-          }
-          _isLastPage = pageData.last;
-          _currentPage++;
-        }
-      } catch (e, stacktrace) {
-        print("CRASH DETECTED: $e");
-        print(
-            "STACKTRACE: $stacktrace"); // This will tell you the exact line of the Stack Overflow
-        error = ApiError.invalidData;
-      } finally {
-        _showAllTask = false;
-        notifyListeners(); // Always notify, even on failure
-      }
-    }
-   
+  //       if (taskResponse.isSuccess) {
+  //         final pageData = taskResponse.data!;
+  //         final newTasks = pageData.content;
+  //         for (var task in newTasks) {
+  //           String status = task.taskStatus?.toUpperCase() ?? "";
+  //           if (status == "PENDING" && !exists(_pendingTask,task))
+  //             _pendingTask.add(task);
+  //           else if (status == "UNDER_REVIEW" &&!exists(_underReview, task))
+  //             _underReview.add(task);
+  //           else if (status == "RESUBMIT"&&exists(_resubmit, task))
+  //             _resubmit.add(task);
+  //           else if (status == "COMPLETED"&&exists(_completed, task)) _completed.add(task);
+  //         }
+  //         _isLastPage = pageData.last;
+  //         _currentPage++;
+  //       }
+  //     } catch (e, stacktrace) {
+  //       print("CRASH DETECTED: $e");
+  //       print(
+  //           "STACKTRACE: $stacktrace"); // This will tell you the exact line of the Stack Overflow
+  //       error = ApiError.invalidData;
+  //     } finally {
+  //       _showAllTask = false;
+  //       notifyListeners(); // Always notify, even on failure
+  //     }
+  //   }
 
- bool exists(List<AllTask> list, AllTask task) {
-  return list.any((t) => t.taskId == task.taskId);
- }
- void resetTaskState() {
-  _currentPage = 0;
-  _isLastPage = false;
-  _showAllTask = false;
+  bool exists(List<AllTask> list, AllTask task) {
+    return list.any((t) => t.taskId == task.taskId);
+  }
+//  void resetTaskState() {
+//   _currentPage = 0;
+//   _isLastPage = false;
+//   _showAllTask = false;
 
-  _pendingTask.clear();
-  _resubmit.clear();
-  _underReview.clear();
-  _completed.clear();
+//   _pendingTask.clear();
+//   _resubmit.clear();
+//   _underReview.clear();
+//   _completed.clear();
 
-  notifyListeners();
-}
+//   notifyListeners();
+// }
 
 //     try {
 //       final taskResponse = await _service.getAllProjectAndTeamTaskService(
@@ -655,26 +740,143 @@ class UserProjectProvider extends ChangeNotifier {
 //     } catch (e) {
 //       error = ApiError.invalidData;
 //     }
-  
 
 //PROJECT TEAM LEADER AUTHICATE BASED IN TEAM MEMBER........................................................
-  bool isTeamLeaderTrue = false;
-  Member? _member;
-  Member? get member => _member;
-  Future<void> isUserTeamLeaderInTeam(List<Member> teamMemberInfo) async {
-    //  isTeamLeaderTrue = true;
-    //notifyListeners();
-    //step find if user is teamleader.......
-    for (var user in teamMemberInfo) {
-      String role = user.role;
-      var userId = user.userId;
-      int? id = await TokenService.getUserUniqueID();
-      if (userId == id && role.toUpperCase() == "TEAMLEADER") {
-        _member = user;
-        isTeamLeaderTrue = true;
+
+  ///new way use pagination of task
+  ProjectTeamTask? _projectTeamTask;
+  ProjectTeamTask? get projectTeamTask => _projectTeamTask;
+
+  bool _showAllTask = false; // true while a task page is loading
+  bool get showAllTask => _showAllTask;
+
+  int _currentPage = 0;
+  final int _size = 10;
+  int get currentPage => _currentPage;
+  int get size => _size;
+
+  bool _isLastPage = false;
+
+  /// Separate from the member/other `error` so a task failure doesn't show
+  /// up in the team-member section (and vice versa).
+  ApiError? _taskError;
+  ApiError? get taskError => _taskError;
+
+  /// The screen uses this to decide whether to request another page.
+  /// False after an error -> no endless auto-retry loop.
+  bool get hasMore => !_isLastPage && _taskError == null;
+
+  /// Incremented on every reset/refresh. A response that returns with an old id
+  /// belongs to a previous team/project (or a refresh) and is thrown away.
+  int _taskRequestId = 0;
+
+  /// O(1) duplicate check across pages.
+  final Set<Object> _seenTaskIds = {};
+
+  final List<AllTask> _listOfAllTask = [];
+  List<AllTask> get listOfAllTask => _listOfAllTask;
+  final List<AllTask> _pendingTask = [];
+  List<AllTask> get pendingTask => _pendingTask;
+  final List<AllTask> _resubmit = [];
+  List<AllTask> get resubmit => _resubmit;
+  final List<AllTask> _underReview = [];
+  List<AllTask> get underReview => _underReview;
+  final List<AllTask> _completed = [];
+  List<AllTask> get completed => _completed;
+
+  void _clearTaskData() {
+    _currentPage = 0;
+    _isLastPage = false;
+    _taskError = null;
+    _seenTaskIds.clear();
+    _listOfAllTask.clear();
+    _pendingTask.clear();
+    _resubmit.clear();
+    _underReview.clear();
+    _completed.clear();
+  }
+
+  // ---------------- loading ----------------
+
+  Future<void> fatchAllTaskINTeamUsingPagination(int projectId, int teamId,
+      {bool isRefresh = false}) async {
+    if (isRefresh) {
+      _taskRequestId++; // invalidate any in-flight request
+      _clearTaskData();
+      _showAllTask = false;
+      notifyListeners();
+    }
+
+    if (_showAllTask || _isLastPage || _taskError != null) return;
+
+    final requestId = _taskRequestId;
+    _showAllTask = true;
+    notifyListeners();
+
+    try {
+      final taskResponse = await _service.getAllProjectAndTeamTaskService(
+          _currentPage, _size, projectId, teamId);
+
+      if (requestId != _taskRequestId) return; // stale response, ignore
+
+      if (taskResponse.isSuccess && taskResponse.data != null) {
+        final pageData = taskResponse.data!;
+        for (final task in pageData.content) {
+          final id = task.taskId;
+          if (id != null && !_seenTaskIds.add(id)) continue; // duplicate
+          _listOfAllTask.add(task);
+          _addToBucket(task);
+        }
+        _isLastPage = pageData.last;
+        _currentPage++;
+      } else {
+        _taskError = ApiError.unknown;
+      }
+    } catch (e, stacktrace) {
+      if (requestId != _taskRequestId) return;
+      debugPrint("Task pagination failed: $e\n$stacktrace");
+      _taskError = ApiError.invalidData;
+    } finally {
+      if (requestId == _taskRequestId) {
+        _showAllTask = false;
         notifyListeners();
       }
-      break;
     }
+  }
+
+  /// Kept so existing calls still compile. Use the method above everywhere.
+  Future<void> fatchAllTaskINTeamUsingPagination2(int projectId, int teamId,
+          {bool isRefresh = false}) =>
+      fatchAllTaskINTeamUsingPagination(projectId, teamId,
+          isRefresh: isRefresh);
+
+  void _addToBucket(AllTask task) {
+    switch ((task.taskStatus ?? '').toUpperCase()) {
+      case 'PENDING':
+        _pendingTask.add(task);
+        break;
+      case 'RESUBMIT':
+      case 'RESUBMITTED': // accept either spelling from the backend
+        _resubmit.add(task);
+        break;
+      case 'UNDER_REVIEW':
+        _underReview.add(task);
+        break;
+      case 'COMPLETED':
+        _completed.add(task);
+        break;
+      default:
+        // e.g. IN_PROGRESS is not shown in any tab. Add a case here if it
+        // should appear (for example under PENDING).
+        break;
+    }
+  }
+
+  void resetTaskState() {
+    _taskRequestId++; // drop anything still in flight from the previous screen
+    _showAllTask = false;
+    _clearTaskData();
+    // also reset your tab index here, e.g.  counter = 0;
+    notifyListeners();
   }
 }

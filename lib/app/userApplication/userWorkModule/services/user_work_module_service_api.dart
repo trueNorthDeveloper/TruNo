@@ -27,15 +27,7 @@ class UserProjectService {
       String? endPoint = "tnec-project/getProType";
       final response = await auth.authorizedGetForWork(endPoint);
 
-      // final prefs = await SharedPreferences.getInstance();
-
-      // final uuid = prefs.getInt("uuid");
-      // if (uuid == null) {
-      //   return Result.failure(ApiError.missingUUID);
-      // }
-      // final url = Uri.parse('${Apiconstants.userProjectType}$uuid');
-
-      // final response = await http.get(url).timeout(const Duration(seconds: 20));
+      
 
       if (response.statusCode == 200) {
         try {
@@ -584,12 +576,12 @@ class UserProjectService {
   }
 //HERE REVIEW ALL TASK............................................
 
-  Future<Result<TaskReviewResponse>> fatchReviewTask() async {
+  Future<Result<TaskReviewResponse>> fatchReviewTask(int projectUid, int teamUid) async {
     try {
       // final url = Uri.parse(Apiconstants.reviewTask);
 
       // final responseReview = await http.get(url).timeout(Duration(seconds: 20));
-      final String endPoint = "tnec-project/review";
+      final String endPoint = "tnec-project/review/$projectUid/$teamUid";
       final responseReview = await auth.authorizedGetForWork(endPoint);
 
       if (responseReview.statusCode == 200) {
@@ -869,6 +861,7 @@ class UserProjectService {
   }
 
 //al task with pagination
+//localhost:9090/api/tnec-project/allTask/1/1?page=3&size=10
   Future<Result<ProjectTeamTask>> getAllProjectAndTeamTaskService(
       int currentPage, int size, int projectId, int teamId) async {
     try {

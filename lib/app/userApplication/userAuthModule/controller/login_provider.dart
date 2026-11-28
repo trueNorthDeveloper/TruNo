@@ -7,6 +7,7 @@ import 'package:image_picker/image_picker.dart';
 
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:truenorthflutterfrontend/app/adminApplication/view/admin_shell.dart';
+import 'package:truenorthflutterfrontend/app/teamLeaderApplication/teamLeaderHomePage.dart';
 import 'package:truenorthflutterfrontend/app/userApplication/userAuthModule/model/uesr_logout_request_model.dart';
 import 'package:truenorthflutterfrontend/app/userApplication/userAuthModule/model/user_login_info_model.dart';
 import 'package:truenorthflutterfrontend/app/userApplication/userAuthModule/model/user_login_model.dart';
@@ -321,6 +322,16 @@ class LoginControll extends ChangeNotifier {
             MaterialPageRoute(builder: (_) => AdminShell()), (route) => false);
         return; // Stop execution
       }
+      //if login user is teamleader so navigate team leader portal
+      // if (userRole == "TEAMLEADER".trim()) {
+      //   ShowTaostMessage.toastMessage(context, "Team-Leader Login Successfull");
+
+      //   Navigator.of(context).pushAndRemoveUntil(
+      //       MaterialPageRoute(builder: (_) => Teamleaderhomepage()),
+      //       (route) => false);
+      //   return;
+      // }
+
       //show success message
       // Default User Navigation (Non-Admin)
       ShowTaostMessage.toastMessage(context, "Login Successfull");
