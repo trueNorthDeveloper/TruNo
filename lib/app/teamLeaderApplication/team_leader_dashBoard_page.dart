@@ -476,8 +476,10 @@ class _TeamLeaderDashboardPageState extends State<TeamLeaderDashboardPage> {
       child: Container(
         padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 4),
         decoration: BoxDecoration(
+          // ignore: deprecated_member_use
           color: color.withOpacity(0.08),
           borderRadius: BorderRadius.circular(6),
+          // ignore: deprecated_member_use
           border: Border.all(color: color.withOpacity(0.2)),
         ),
         child: Column(
