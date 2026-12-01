@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:syncfusion_flutter_charts/charts.dart';
 import 'package:truenorthflutterfrontend/app/teamLeaderApplication/team_leader_team_view.dart';
+import 'package:truenorthflutterfrontend/app/teamLeaderApplication/user_task_list_page.dart';
 import 'package:truenorthflutterfrontend/public/utils/userUtil/buildCustomText.dart';
 import 'package:truenorthflutterfrontend/public/utils/userUtil/size_config.dart';
 
@@ -68,42 +69,354 @@ class _TeamLeaderDashboardPageState extends State<TeamLeaderDashboardPage> {
     "120",
   ];
   List<Map<String, dynamic>> _selectedTeamList = [];
-
+  final TextEditingController _searchName = TextEditingController();
+  final FocusNode _searchFocusNode = FocusNode();
+  bool _showList = false;
   final _formKey = GlobalKey<FormState>();
   String? _selectedValue;
-
-  Map<String, List<String>>? selectedTeam = {};
   @override
-  Widget build(BuildContext context) {
-    return SafeArea(
-        child: Scaffold(
-            backgroundColor: Color(0xFF272930),
-            body: Column(
-              children: [
-                //top bar it called appbar top of the screen
-                _buildTopBar(),
-                //BUILD USER OVERVIEW AND PROJECT OVERVIEW
-
-                _buildOverViewButton(),
-
-                Container(
-                    child: _selectedIndex == 0
-                        ? Center(child: _buildProjectView())
-                        : Center(
-                            child: _buildProjectView(),
-                          )),
-                Divider(
-                  color: const Color.fromARGB(255, 156, 155, 153),
-                ),
-              ],
-            )));
+  void dispose() {
+    _searchName.dispose();
+    _searchFocusNode.dispose();
+    super.dispose();
   }
 
+  @override
+  void initState() {
+    super.initState();
+    // Initially show all names
+    _filteredNames = List.from(memberName);
+    // 3. Listen to focus changes (clicked vs unfocused)
+    _searchFocusNode.addListener(() {
+      setState(() {
+        _showList = _searchFocusNode.hasFocus;
+      });
+    });
+  }
+
+  Map<String, List<String>>? selectedTeam = {};
+
+  final List<String> memberName = [
+    "navendra",
+    "rahul",
+    "raghav",
+    "arnav",
+    "ankit",
+    "john",
+    "henry",
+    "maxwell",
+    "rusell"
+  ];
+  List<String> _filteredNames = [];
+  void _filterName(String query) {
+    final lower = query.toLowerCase().trim();
+    setState(() {
+      _showList = true;
+      if (lower.isEmpty) {
+        _filteredNames = List.from(memberName);
+      } else {
+        _filteredNames = memberName
+            .where((name) => name.toLowerCase().contains(lower))
+            .toList();
+      }
+    });
+  }
+
+  void _clearSearch() {
+    _searchName.clear();
+    _filterName('');
+  }
+
+//-----------------------------most view item.........
+  String? _selectStatus;
+  final List<String> status = ["Completed", "pending", "Review", "Overdue"];
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: () => FocusScope.of(context).unfocus(),
+      child: SafeArea(
+          child: Scaffold(
+              backgroundColor: Color(0xFF272930),
+              body: Column(
+                children: [
+                  //top bar it called appbar top of the screen
+                  _buildTopBar(),
+                  //BUILD USER OVERVIEW AND PROJECT OVERVIEW
+
+                  _buildOverViewButton(),
+
+                  // Container(
+                  //     child: _selectedIndex == 0
+                  //         ? Center(child: _buildProjectView())
+                  //         : Center(
+                  //             child: _buildUserStatic(),
+                  //           )),
+                  // Divider(
+                  //   color: const Color.fromARGB(255, 156, 155, 153),
+                  // ),
+                   Expanded( // <-- Takes all remaining screen height safely
+              child: _selectedIndex == 0
+                  ? Center(child: _buildProjectView())
+                  : _buildUserStatic(),
+            ),
+            const Divider(
+              color: Color.fromARGB(255, 156, 155, 153),
+            ),
+                ],
+              ))),
+    );
+  }
+
+  //-------------------build user statics--------------------------------------------------
+  Widget _buildUserStatic() {
+    return Container(
+       // height: SizeConFig.screenHeight * 80 / 100,
+        decoration: const BoxDecoration(
+          color: Color(0xFF272930),
+        ),
+        child: Column(children: [
+          //--------------------user statics search bar---------
+          _buildSearchBarWidget(),
+          SizedBox(height: SizeConFig.screenHeight * 1 / 100),
+          if (_showList) _userViewList(),
+          //----------------------showing and most view and export report container
+          _buildSearchBarAndExportReport(),
+          //---------------------------------------------------------------------
+
+          Expanded(
+            child: UserTaskListView(), // <-- Wrap in Expanded here
+          ),
+        ]));
+  }
+
+  //----------------------------------------showing to and most view and export report view
+  Widget _buildSearchBarAndExportReport() {
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.spaceAround,
+      children: [
+        Padding(
+          padding: const EdgeInsets.all(8.0),
+          child: BuildCustomText(
+            data: "Showing 10 user report",
+            color: Color(0xFF5a5e67),
+            fontSize: 15,
+            fontWeight: FontWeight.w700,
+          ),
+        ),
+        _buildMostSearchBar(),
+        Container(
+          decoration: BoxDecoration(
+              color: Color(0xFF2a62ff),
+              borderRadius: BorderRadius.circular(20)),
+          child: TextButton.icon(
+            onPressed: () {
+              // Action when pressed
+            },
+            icon: const Icon(
+              Icons.download,
+              color: Colors.white,
+            ),
+            label: const Text(
+              'Export  Report',
+              style: TextStyle(color: Colors.white),
+            ),
+            // Optional: Place the icon after the text (defaults to IconAlignment.start)
+            iconAlignment: IconAlignment.end,
+          ),
+        )
+      ],
+    );
+  }
+
+  Widget _buildMostSearchBar() {
+    return SizedBox(
+      width: SizeConFig.screenWidth * 3 / 10,
+      //  height: SizeConFig.screenHeight * 4 / 100,
+      child: FormField<String>(
+        initialValue: _selectStatus ?? "Most Completed",
+        validator: (value) {
+          if (_selectStatus == null) {
+            return "Select a status";
+          }
+          return null;
+        },
+        builder: (FormFieldState<String> state) {
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              PopupMenuButton<String>(
+                color: const Color(0xFF262b31),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(12),
+                  side: const BorderSide(color: Colors.white24, width: 0.5),
+                ),
+                constraints:
+                    const BoxConstraints(), // Shrinks popup to exact text width
+                offset: const Offset(0, 52), // Opens neatly below the field
+
+                onSelected: (String value) {
+                  setState(() {
+                    _selectStatus = value;
+                    //  _selectedTeamList =
+                    // listOfteamsInTeam[value] ?? [];
+                  });
+                  state.didChange(value);
+                },
+                itemBuilder: (BuildContext context) {
+                  return status.map((String option) {
+                    return PopupMenuItem<String>(
+                      value: option,
+                      height: 38,
+                      padding: const EdgeInsets.symmetric(horizontal: 14),
+                      child: Text(
+                        option,
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontWeight: FontWeight.w500,
+                        ),
+                      ),
+                    );
+                  }).toList();
+                },
+                // Keeps your exact outlined input box look
+                child: InputDecorator(
+                  decoration: InputDecoration(
+                    isDense: true,
+                    //  labelText: 'Select a Project',
+
+                    hint: Text(
+                      "Most Completed",
+                      style: TextStyle(color: Colors.white),
+                    ),
+                    labelStyle: const TextStyle(color: Colors.white70),
+                    contentPadding: const EdgeInsets.symmetric(
+                        horizontal: 14, vertical: 14),
+                    enabledBorder: OutlineInputBorder(
+                      borderSide: const BorderSide(
+                        color: Color.fromARGB(255, 149, 215, 205),
+                      ),
+                      borderRadius: BorderRadius.circular(15),
+                    ),
+                    border: OutlineInputBorder(
+                      borderSide: const BorderSide(
+                        color: Color.fromARGB(255, 149, 215, 205),
+                      ),
+                      borderRadius: BorderRadius.circular(15),
+                    ),
+                    errorText: state.errorText,
+                  ),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Text(
+                        _selectStatus ?? "Most Completed",
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 12,
+                          fontWeight: FontWeight.w900,
+                        ),
+                      ),
+                      const Icon(
+                        Icons.keyboard_arrow_down,
+                        color: Color.fromARGB(255, 149, 215, 205),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ],
+          );
+        },
+      ),
+    );
+  }
+
+  //BUILD USER LIST VIEW FOR SHOW NAME
+  Widget _userViewList() {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 12.0),
+      child: Material(
+        color: Color(0xFF0282c35),
+        elevation: 4, // Gives a clean dropdown card shadow
+        borderRadius: BorderRadius.circular(12),
+        child: ConstrainedBox(
+          // 2. Limits the list height to a maximum of 200 pixels
+          constraints: const BoxConstraints(maxHeight: 200),
+          child: _filteredNames.isEmpty
+              ? const Padding(
+                  padding: EdgeInsets.all(16.0),
+                  child: Center(
+                    child: Text(
+                      "no matching name",
+                      style: TextStyle(fontSize: 16, color: Colors.grey),
+                    ),
+                  ),
+                )
+              : ListView.separated(
+                  // 3. Lets the box shrink if there are only 1 or 2 results
+                  shrinkWrap: true,
+                  padding: EdgeInsets.zero,
+                  itemCount: _filteredNames.length,
+                  separatorBuilder: (_, __) => const Divider(height: 1),
+                  itemBuilder: (context, index) {
+                    final name = _filteredNames[index];
+                    return ListTile(
+                      dense: true, // Makes rows slightly more compact
+                      leading: CircleAvatar(
+                        radius: 16,
+                        child: Text(name[0].toUpperCase().trim()),
+                      ),
+                      title: Text(name),
+                      onTap: () {
+                        // 4. Fill text, hide list, and close keyboard
+                        setState(() {
+                          _searchName.text = name;
+                          _showList = false;
+                        });
+                        _searchFocusNode.unfocus();
+
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(content: Text('Selected: $name')),
+                        );
+                      },
+                    );
+                  },
+                ),
+        ),
+      ),
+    );
+  }
+
+//BUILD SEARCH BAT...........
+  Widget _buildSearchBarWidget() {
+    return Padding(
+      padding: EdgeInsets.all(8.0),
+      child: TextField(
+        controller: _searchName,
+        onChanged: _filterName,
+        keyboardType: TextInputType.text,
+        decoration: InputDecoration(
+            prefixIcon: const Icon(Icons.search),
+            suffixIcon: _searchName.text.isNotEmpty
+                ? IconButton(onPressed: _clearSearch, icon: Icon(Icons.clear))
+                : null,
+            // labelText: 'Search Member',
+            hintText: 'Search member name',
+            filled: true,
+            fillColor: const Color(0xFF282c35),
+            border: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(50),
+              borderSide: BorderSide.none,
+            )),
+      ),
+    );
+  }
 //-----------------------PROJECT OVERVIEW----------------------------------------------------
 
   Widget _buildProjectView() {
     return Container(
-      height: SizeConFig.screenHeight * 80 / 100,
+    //  height: SizeConFig.screenHeight * 80 / 100,
       decoration: const BoxDecoration(
         color: Color(0xFF272930),
       ),
