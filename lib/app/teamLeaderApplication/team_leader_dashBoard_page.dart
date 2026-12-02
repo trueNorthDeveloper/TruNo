@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:syncfusion_flutter_charts/charts.dart';
+import 'package:truenorthflutterfrontend/app/teamLeaderApplication/team_leader_recent_task.dart';
 import 'package:truenorthflutterfrontend/app/teamLeaderApplication/team_leader_team_view.dart';
 import 'package:truenorthflutterfrontend/app/teamLeaderApplication/user_task_list_page.dart';
 import 'package:truenorthflutterfrontend/public/utils/userUtil/buildCustomText.dart';
@@ -146,32 +147,37 @@ class _TeamLeaderDashboardPageState extends State<TeamLeaderDashboardPage> {
 
                   _buildOverViewButton(),
 
-                  // Container(
-                  //     child: _selectedIndex == 0
-                  //         ? Center(child: _buildProjectView())
-                  //         : Center(
-                  //             child: _buildUserStatic(),
-                  //           )),
-                  // Divider(
-                  //   color: const Color.fromARGB(255, 156, 155, 153),
-                  // ),
-                   Expanded( // <-- Takes all remaining screen height safely
-              child: _selectedIndex == 0
-                  ? Center(child: _buildProjectView())
-                  : _buildUserStatic(),
-            ),
-            const Divider(
-              color: Color.fromARGB(255, 156, 155, 153),
-            ),
+                  Expanded(
+                    child: _buildSelectedView(),
+                  ),
+
+                  const Divider(
+                    color: Color.fromARGB(255, 156, 155, 153),
+                  ),
                 ],
               ))),
     );
   }
 
+//---------------------selected widget on selected----------------
+  Widget _buildSelectedView() {
+    if (_selectedIndex == 0) {
+      return Center(child: _buildProjectView());
+    } else if (_selectedIndex == 1) {
+      return _buildUserStatic();
+    } else if (_selectedIndex == 2) {
+      return TeamLeaderRecentTask();
+    } else {
+      return const Center(
+        child: Text("No view selected", style: TextStyle(color: Colors.white)),
+      );
+    }
+  }
+
   //-------------------build user statics--------------------------------------------------
   Widget _buildUserStatic() {
     return Container(
-       // height: SizeConFig.screenHeight * 80 / 100,
+        // height: SizeConFig.screenHeight * 80 / 100,
         decoration: const BoxDecoration(
           color: Color(0xFF272930),
         ),
@@ -416,7 +422,7 @@ class _TeamLeaderDashboardPageState extends State<TeamLeaderDashboardPage> {
 
   Widget _buildProjectView() {
     return Container(
-    //  height: SizeConFig.screenHeight * 80 / 100,
+      //  height: SizeConFig.screenHeight * 80 / 100,
       decoration: const BoxDecoration(
         color: Color(0xFF272930),
       ),
@@ -846,6 +852,10 @@ class _TeamLeaderDashboardPageState extends State<TeamLeaderDashboardPage> {
                 isSelected: _selectedIndex == 1,
                 onPressed: () => setState(() => _selectedIndex = 1),
               ),
+              _buildButton(
+                  text: "Recent Created Task",
+                  isSelected: _selectedIndex == 2,
+                  onPressed: () => setState(() => _selectedIndex = 2))
             ],
           ),
         ));
@@ -858,7 +868,7 @@ class _TeamLeaderDashboardPageState extends State<TeamLeaderDashboardPage> {
     required VoidCallback onPressed,
   }) {
     return SizedBox(
-      width: SizeConFig.screenWidth * 0.40,
+      width: SizeConFig.screenWidth * 0.25,
       child: TextButton(
         onPressed: onPressed,
         style: TextButton.styleFrom(
@@ -874,7 +884,7 @@ class _TeamLeaderDashboardPageState extends State<TeamLeaderDashboardPage> {
           // Switch text color if desired (e.g., white when active, grey when inactive)
           isSelected ? Colors.white : Colors.grey,
           FontWeight.w800,
-          15,
+          10,
         ),
       ),
     );

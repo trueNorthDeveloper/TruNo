@@ -1,7 +1,8 @@
 // ignore_for_file: deprecated_member_use
 
 import 'package:flutter/material.dart';
-import 'package:truenorthflutterfrontend/public/utils/userUtil/buildCustomText.dart';
+import 'package:truenorthflutterfrontend/app/teamLeaderApplication/team_leader_task_detail.dart';
+
 import 'package:truenorthflutterfrontend/public/utils/userUtil/size_config.dart';
 
 class UserTaskListView extends StatelessWidget {
@@ -213,10 +214,21 @@ class UserTaskListView extends StatelessWidget {
                   ),
                   Divider(),
                   TextButton.icon(
-                    icon: Icon(Icons.forward),
-                    onPressed: () {},
-                    label: Text("Task Details"),
-                  )
+                    icon: const Icon(Icons.forward),
+                    label: const Text("Task Details"),
+                    onPressed: () {
+                      showModalBottomSheet(
+                        context: context,
+                        isScrollControlled: true,
+                        backgroundColor: Colors.transparent,
+                        builder: (_) => const UserTaskDetailSheet(
+                          userName: "Navendra Sharma",
+                          initials: "NS",
+                          // subtitleStats is optional now; leave it out to use computed values
+                        ),
+                      );
+                    },
+                  ),
                 ],
               ),
             ),
